@@ -1,5 +1,6 @@
 package com.leonidas.HelpDesk.api.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.leonidas.HelpDesk.api.enums.ProfileEnum;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -25,6 +26,7 @@ public class User {
 
     @NotBlank(message = "Password required")
     @Size(min = 6)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private ProfileEnum profile;

@@ -1,0 +1,3 @@
+spring.data.mongodb.uri: mongodb://127.0.0.1:27992/helpdesk_test_${random.uuid}
+jwt.secret: ${random.value}${random.value}
+app.cors.origins: http://localhost:4200

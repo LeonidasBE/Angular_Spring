@@ -1,5 +1,6 @@
 package com.leonidas.HelpDesk.api.controller;
 
+import com.leonidas.HelpDesk.api.dto.UserResponse;
 import com.leonidas.HelpDesk.api.entity.User;
 import com.leonidas.HelpDesk.api.response.Response;
 import com.leonidas.HelpDesk.api.service.UserService;
@@ -18,7 +19,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/user")
-@CrossOrigin(origins = "*")
 public class UserController {
 
     @Autowired
@@ -29,8 +29,8 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<Response<User>> create(HttpServletRequest request, @RequestBody User user, BindingResult result) {
-        Response<User> userResponse  = new Response<User>();
+    public ResponseEntity<Response<UserResponse>> create(HttpServletRequest request, @RequestBody User user, BindingResult result) {
+        Response<UserResponse> userResponse  = new Response<UserResponse>();
         try {
             validateCreateUser(user, result);
             if(result.hasErrors()) {
@@ -40,12 +40,12 @@ public class UserController {
             String encodedPassword = passwordEncoder.encode(user.getPassword());
             user.setPassword(encodedPassword);
             User persisteduser = userService.createOrUpdate(user);
-            userResponse.setData(persisteduser);
+            userResponse.setData(UserResponse.from(persisteduser));
         } catch (DuplicateKeyException duplicateKey) {
             userResponse.getErrors().add("E-mail already registered");
             return ResponseEntity.badRequest().body(userResponse);
         } catch (Exception e) {
-            userResponse.getErrors().add(e.getMessage());
+            userResponse.getErrors().add("Unable to save user");
             return ResponseEntity.badRequest().body(userResponse);
         }
         return ResponseEntity.ok(userResponse);
@@ -67,23 +67,26 @@ public class UserController {
 
     @PutMapping
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<Response<User>> update(HttpServletRequest request, @RequestBody User user, BindingResult result) {
-        Response<User> userResponse  = new Response<User>();
+    public ResponseEntity<Response<UserResponse>> update(HttpServletRequest request, @RequestBody User user, BindingResult result) {
+        Response<UserResponse> userResponse  = new Response<UserResponse>();
         try {
             validateUpdateUser(user, result);
             if(result.hasErrors()) {
                 result.getAllErrors().forEach(error -> userResponse.getErrors().add(error.getDefaultMessage()));
                 return ResponseEntity.badRequest().body(userResponse);
             }
-            String encodedPassword = passwordEncoder.encode(user.getPassword());
-            user.setPassword(encodedPassword);
+            if (user.getPassword() == null || user.getPassword().isBlank()) {
+                user.setPassword(userService.findById(user.getId()).orElseThrow().getPassword());
+            } else {
+                user.setPassword(passwordEncoder.encode(user.getPassword()));
+            }
             User persisteduser = userService.createOrUpdate(user);
-            userResponse.setData(persisteduser);
+            userResponse.setData(UserResponse.from(persisteduser));
         } catch (DuplicateKeyException duplicateKey) {
             userResponse.getErrors().add("E-mail already registered");
             return ResponseEntity.badRequest().body(userResponse);
         } catch (Exception e) {
-            userResponse.getErrors().add(e.getMessage());
+            userResponse.getErrors().add("Unable to save user");
             return ResponseEntity.badRequest().body(userResponse);
         }
         return ResponseEntity.ok(userResponse);
@@ -91,14 +94,14 @@ public class UserController {
 
     @GetMapping("{id}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<Response<User>> findById(@PathVariable("id") String id) {
-        Response<User> userResponse = new Response<User>();
+    public ResponseEntity<Response<UserResponse>> findById(@PathVariable("id") String id) {
+        Response<UserResponse> userResponse = new Response<UserResponse>();
         Optional<User> optionalUser = userService.findById(id);
         if(optionalUser.isEmpty()){
             userResponse.getErrors().add("User not found");
             return ResponseEntity.badRequest().body(userResponse);
         }
-        userResponse.setData(optionalUser.get());
+        userResponse.setData(UserResponse.from(optionalUser.get()));
         return ResponseEntity.ok(userResponse);
     }
 
@@ -117,10 +120,10 @@ public class UserController {
 
     @GetMapping("{page}/{count}")
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<Response<Page<User>>> findAll(@PathVariable("page") int page, @PathVariable("count") int count) {
-        Response<Page<User>> pageResponse = new Response<>();
+    public ResponseEntity<Response<Page<UserResponse>>> findAll(@PathVariable("page") int page, @PathVariable("count") int count) {
+        Response<Page<UserResponse>> pageResponse = new Response<>();
         Page<User> users = userService.findAllUsers(page, count);
-        pageResponse.setData(users);
+        pageResponse.setData(users.map(UserResponse::from));
         return ResponseEntity.ok(pageResponse);
     }
 }

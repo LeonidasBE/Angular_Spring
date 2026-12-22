@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { User } from '../model/user.model';
 import { HELP_DESK_API } from './helpdesk.api';
-import { Observable } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { CurrentUser } from '../model/current-user.model';
 import { ResponseApi } from '../model/response-api';
 
@@ -15,7 +15,9 @@ export class UserService {
   }
 
   login(user: User): Observable<CurrentUser> {
-    return this.http.post<CurrentUser>(`${HELP_DESK_API}/api/auth`,user);
+    return this.http.get<void>(HELP_DESK_API + '/api/csrf').pipe(
+      switchMap(() => this.http.post<CurrentUser>(HELP_DESK_API + '/api/auth', user))
+    );
   }
 
   createOrUpdate(user: User): Observable<ResponseApi>{

@@ -7,7 +7,6 @@ import com.leonidas.HelpDesk.api.entity.User;
 import com.leonidas.HelpDesk.api.enums.ProfileEnum;
 import com.leonidas.HelpDesk.api.enums.StatusEnum;
 import com.leonidas.HelpDesk.api.response.Response;
-import com.leonidas.HelpDesk.api.security.jwt.JwtTokenUtil;
 import com.leonidas.HelpDesk.api.service.TicketService;
 import com.leonidas.HelpDesk.api.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,14 +22,10 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/ticket")
-@CrossOrigin(origins = "*")
 public class TicketController {
 
     @Autowired
     private TicketService ticketService;
-
-    @Autowired
-    protected JwtTokenUtil jwtTokenUtil;
 
     @Autowired
     UserService userService;
@@ -52,7 +47,7 @@ public class TicketController {
             Ticket ticketPersisted = ticketService.createOrUpdate(ticket);
             ticketResponse.setData(ticketPersisted);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
 
@@ -68,10 +63,7 @@ public class TicketController {
     }
 
     public User userFromRequest(HttpServletRequest request) {
-        String token = request.getHeader("Authorization");
-        String email = jwtTokenUtil.getUsernameFromToken(token);
-        User user = userService.findByEmail(email);
-        return user;
+        return userService.findByEmail(request.getUserPrincipal().getName());
     }
 
     public Integer generateNumber() {
@@ -100,7 +92,7 @@ public class TicketController {
             Ticket ticketPersisted = ticketService.createOrUpdate(ticket);
             ticketResponse.setData(ticketPersisted);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
         return ResponseEntity.ok(ticketResponse);
@@ -126,7 +118,7 @@ public class TicketController {
             ticket.setChanges(changes);
             ticketResponse.setData(ticket);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
         return ResponseEntity.ok(ticketResponse);
@@ -159,7 +151,7 @@ public class TicketController {
             }
             ticketResponse.setData(allTickets);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
 
@@ -201,7 +193,7 @@ public class TicketController {
             }
             ticketResponse.setData(allTickets);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
         return ResponseEntity.ok(ticketResponse);
@@ -240,7 +232,7 @@ public class TicketController {
             ticketService.createChangeStatus(changeStatus);
             ticketResponse.setData(ticketPersisted);
         } catch (Exception e) {
-            ticketResponse.getErrors().add(e.getMessage());
+            ticketResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(ticketResponse);
         }
         return ResponseEntity.ok(ticketResponse);
@@ -288,7 +280,7 @@ public class TicketController {
             summary.setAmountClosed(amountClosed);
             summaryResponse.setData(summary);
         } catch (Exception e) {
-            summaryResponse.getErrors().add(e.getMessage());
+            summaryResponse.getErrors().add("Unable to process ticket");
             return ResponseEntity.badRequest().body(summaryResponse);
         }
         return ResponseEntity.ok(summaryResponse);

@@ -1,16 +1,6 @@
 package com.leonidas.HelpDesk.api.security.model;
 
-import com.leonidas.HelpDesk.api.entity.User;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+import com.leonidas.HelpDesk.api.dto.UserResponse;
 
-@AllArgsConstructor
-@Getter
-@Setter
-public class CurrentUser {
-
-    private String token;
-    private User user;
-
+public record CurrentUser(String token, UserResponse user) {
 }

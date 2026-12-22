@@ -10,11 +10,11 @@ spring:
         registration:
           keycloak:
             client-id: gateway
-            client-secret: bsRiFGyGcQuHHYKYS3FkfWAppDkK170c
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
             scope: openid, profile, email
         provider:
           keycloak:
-            issuer-uri: http://localhost:8080/realms/helpdesk
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/helpdesk}
   cloud:
     gateway:
       server:
@@ -33,12 +33,10 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/ # Eureka server URL
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/} # Eureka server URL
     register-with-eureka: true # Register this service with Eureka
     fetch-registry: true # Fetch the registry from Eureka
-  instance: # Força a instância a usar o IP e hostname especificados, colocar em todos os serviços por conta de possiveis problemas com DNS
-    # Se não for colocado, o Eureka irá tentar resolver o hostname e pode dar problemas em
-    # ambientes que não possuem DNS configurado ou o hostname não é resolvível.
-    hostname: localhost
-    prefer-ip-address: true
-    ip-address: 127.0.0.1
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP:true}
+    ip-address: ${EUREKA_IP:127.0.0.1}
