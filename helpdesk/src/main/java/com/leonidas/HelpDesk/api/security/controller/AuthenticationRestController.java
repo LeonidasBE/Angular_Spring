@@ -14,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,13 @@ public class AuthenticationRestController {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil tokens;
     private final UserService users;
+
+    @GetMapping("/api/csrf")
+    public ResponseEntity<Void> csrf(CsrfToken token) {
+        // Materialize the deferred token in the XSRF-TOKEN cookie without reflecting it in the body.
+        token.getToken();
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping("/api/auth")
     public ResponseEntity<CurrentUser> createAuthenticationToken(@RequestBody JwtAuthenticationRequest request) {

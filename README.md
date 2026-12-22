@@ -63,6 +63,8 @@ O perfil `dev` lê `helpdesk/.env` como propriedades Java. Consulte [as variáve
 
 O perfil padrão `prod` exige `MONGODB_URI` e `JWT_SECRET` no ambiente. Use 32 bytes aleatórios em Base64. Defina `CORS_ORIGINS` com origens exatas separadas por vírgula. Sem configuração, nenhuma origem externa é aceita. A troca de chave exige novo login.
 
+Antes do login, faça `GET /api/csrf` (204). Preserve o cookie `XSRF-TOKEN` e copie seu valor para o cabeçalho `X-XSRF-TOKEN` em POST, PUT, PATCH e DELETE. O Angular faz isso pela mesma origem. Token CSRF ausente ou inválido retorna 403.
+
 Use `POST /api/auth` com email e password. Envie o JWT diretamente em `Authorization` ou com o prefixo `Bearer `. Renove com `POST /api/refresh` antes de sete dias. Cada renovação gera outro token e o anterior continua válido até expirar. Falhas de autenticação retornam 401.
 
 Para testar, inicie um MongoDB descartável em `127.0.0.1:27992` com diretório de dados vazio. Em `helpdesk`, execute `.\mvnw.cmd clean verify` sem sobrescrever configurações Spring. Os testes usam bancos com nomes aleatórios e chaves temporárias.

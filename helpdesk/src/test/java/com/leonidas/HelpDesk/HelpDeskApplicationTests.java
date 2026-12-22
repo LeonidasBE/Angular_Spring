@@ -41,14 +41,14 @@ class HelpDeskApplicationTests {
         user.setPassword(encoder.encode("test-only"));
         users.insert(user);
         String body = json.writeValueAsString(Map.of("email", user.getEmail(), "password", "test-only"));
-        mvc.perform(post("/api/auth").contentType("application/json").content(body.replace("test-only", "incorrect")))
+        mvc.perform(writeRequest("/api/auth").contentType("application/json").content(body.replace("test-only", "incorrect")))
                 .andExpect(status().isUnauthorized());
-        String response = mvc.perform(post("/api/auth").contentType("application/json").content(body))
+        String response = mvc.perform(writeRequest("/api/auth").contentType("application/json").content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.password").doesNotHaveJsonPath())
                 .andReturn().getResponse().getContentAsString();
         String token = json.readTree(response).required("token").asText();
         for (String header : List.of(token, "Bearer " + token)) {
-            String renewed = mvc.perform(post("/api/refresh").header("Authorization", header))
+            String renewed = mvc.perform(writeRequest("/api/refresh").header("Authorization", header))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.user.password").doesNotHaveJsonPath())
                     .andReturn().getResponse().getContentAsString();
             String next = json.readTree(renewed).required("token").asText();
@@ -60,8 +60,23 @@ class HelpDeskApplicationTests {
 
     @Test
     void rejectsMissingAndInvalidTokens() throws Exception {
-        mvc.perform(post("/api/refresh")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/refresh").header("Authorization", "Bearer invalid")).andExpect(status().isUnauthorized());
+        mvc.perform(writeRequest("/api/refresh")).andExpect(status().isUnauthorized());
+        mvc.perform(writeRequest("/api/refresh").header("Authorization", "Bearer invalid")).andExpect(status().isUnauthorized());
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder writeRequest(String path) throws Exception {
+        var cookie = mvc.perform(get("/api/csrf")).andExpect(status().isNoContent())
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+        assertThat(cookie).isNotNull();
+        return post(path).cookie(cookie).header("X-XSRF-TOKEN", cookie.getValue());
+    }
+
+    @Test
+    void rejectsMissingOrMismatchedCsrf() throws Exception {
+        mvc.perform(post("/api/auth")).andExpect(status().isForbidden());
+        var cookie = mvc.perform(get("/api/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+        mvc.perform(post("/api/refresh").cookie(cookie).header("X-XSRF-TOKEN", "wrong"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
