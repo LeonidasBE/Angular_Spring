@@ -1,65 +1,54 @@
 package com.leonidas.HelpDesk.api.security.controller;
 
+import com.leonidas.HelpDesk.api.dto.UserResponse;
 import com.leonidas.HelpDesk.api.entity.User;
 import com.leonidas.HelpDesk.api.security.jwt.JwtAuthenticationRequest;
 import com.leonidas.HelpDesk.api.security.jwt.JwtTokenUtil;
 import com.leonidas.HelpDesk.api.security.model.CurrentUser;
 import com.leonidas.HelpDesk.api.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class AuthenticationRestController {
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenUtil tokens;
+    private final UserService users;
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private JwtTokenUtil jwtTokenUtil;
-
-    @Autowired
-    private UserDetailsService userDetailsService;
-
-    @Autowired
-    private UserService userService;
-
-    @PostMapping(value = "/api/auth")
-    public ResponseEntity<?> createAuthenticationToken(@RequestBody JwtAuthenticationRequest authenticationRequest) throws Exception {
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(authenticationRequest.getEmail(),
-                        authenticationRequest.getPassword()));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(authenticationRequest.getEmail());
-        final String token = jwtTokenUtil.generateToken(userDetails);
-        final User user = userService.findByEmail(authenticationRequest.getEmail());
-        user.setPassword(null);
-        return ResponseEntity.ok(new CurrentUser(token, user));
-    }
-
-    @PostMapping(value = "/api/refresh")
-    public ResponseEntity<?> refreshAndGetAuthenticationToken(HttpServletRequest request) {
-        String token = request.getHeader("Authorization");
-        String username = jwtTokenUtil.getUsernameFromToken(token);
-        final User user = userService.findByEmail(username);
-
-        if (jwtTokenUtil.canTokenBeRefreshed(token)) {
-            String refreshedToken = jwtTokenUtil.refreshToken(token);
-            return ResponseEntity.ok(new CurrentUser(refreshedToken, user));
-        } else {
-            return ResponseEntity.badRequest().body(null);
+    @PostMapping("/api/auth")
+    public ResponseEntity<CurrentUser> createAuthenticationToken(@RequestBody JwtAuthenticationRequest request) {
+        if (!StringUtils.hasText(request.getEmail()) || !StringUtils.hasText(request.getPassword())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        var authentication = authenticationManager.authenticate(
+                UsernamePasswordAuthenticationToken.unauthenticated(request.getEmail(), request.getPassword()));
+        return issueToken((UserDetails) authentication.getPrincipal());
     }
 
+    @PostMapping("/api/refresh")
+    public ResponseEntity<CurrentUser> refreshAndGetAuthenticationToken(@AuthenticationPrincipal UserDetails principal) {
+        return issueToken(principal);
+    }
+
+    private ResponseEntity<CurrentUser> issueToken(UserDetails principal) {
+        User user = users.findByEmail(principal.getUsername());
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(new CurrentUser(tokens.generateToken(principal), UserResponse.from(user)));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public void unauthorized() {
+    }
 }

@@ -66,8 +66,7 @@ public class AuthControllerTest {
 
         // Mock dependencies
         Mockito.when(authenticationManager.authenticate(Mockito.any()))
-                .thenReturn(new UsernamePasswordAuthenticationToken(email, password));
-        Mockito.when(userDetailsService.loadUserByUsername(email)).thenReturn(mockUserDetails);
+                .thenReturn(UsernamePasswordAuthenticationToken.authenticated(mockUserDetails, null, mockUserDetails.getAuthorities()));
         Mockito.when(jwtTokenUtil.generateToken(mockUserDetails)).thenReturn(token);
         Mockito.when(userService.findByEmail(email)).thenReturn(mockUser);
 

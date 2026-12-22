@@ -1,0 +1,25 @@
+# Configuração privada e credenciais
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+application-local.*
+application-secrets.*
+/server/private/
+/secrets/
+
+# Ferramentas e saídas locais
+.idea/
+*.iml
+*.log
+**/target/
+node_modules/
+.angular/
+/angular/helpdesk/proxy.local.json
+.DS_Store
+Thumbs.db

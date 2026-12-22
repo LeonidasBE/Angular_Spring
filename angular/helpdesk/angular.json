@@ -63,7 +63,8 @@
               "buildTarget": "helpdesk:build:production"
             },
             "development": {
-              "buildTarget": "helpdesk:build:development"
+              "buildTarget": "helpdesk:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
