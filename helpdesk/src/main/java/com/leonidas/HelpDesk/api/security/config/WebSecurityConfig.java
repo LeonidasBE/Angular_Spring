@@ -3,6 +3,7 @@ package com.leonidas.HelpDesk.api.security.config;
 import com.leonidas.HelpDesk.api.security.jwt.JwtAuthenticationEntryPoint;
 import com.leonidas.HelpDesk.api.security.jwt.JwtAuthenticationTokenFilter;
 import com.leonidas.HelpDesk.api.security.jwt.JwtTokenUtil;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -58,7 +59,10 @@ public class WebSecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .cors(config -> config.configurationSource(cors))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorizedHandler))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(unauthorizedHandler)
+                        .accessDeniedHandler((request, response, denied) ->
+                                response.setStatus(HttpServletResponse.SC_FORBIDDEN)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/favicon.ico", "/*/*.html", "/*/*.css", "/*/*.js", "/api/auth", "/api/csrf").permitAll()
                         .anyRequest().authenticated())
