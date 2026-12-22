@@ -15,7 +15,7 @@ Originalmente, ele utilizava:
 
 Como um **autodesafio**, decidi atualizar todo o stack para versões mais modernas:
 
-- **Angular 19.1.4 e CLI 19.1.5**
+- **Angular 19.2.25 e CLI 19.2.27**
 - **Spring Boot 3.4.1**
 - **Java 17 no helpdesk e 21 nos módulos Spring Cloud**
 

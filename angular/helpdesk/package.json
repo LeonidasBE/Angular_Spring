@@ -10,22 +10,40 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^19.1.0",
-    "@angular/common": "^19.1.0",
-    "@angular/compiler": "^19.1.0",
-    "@angular/core": "^19.1.0",
-    "@angular/forms": "^19.1.0",
-    "@angular/platform-browser": "^19.1.0",
-    "@angular/platform-browser-dynamic": "^19.1.0",
-    "@angular/router": "^19.1.0",
+    "@angular/animations": "^19.2.25",
+    "@angular/common": "^19.2.25",
+    "@angular/compiler": "^19.2.25",
+    "@angular/core": "^19.2.25",
+    "@angular/forms": "^19.2.25",
+    "@angular/platform-browser": "^19.2.25",
+    "@angular/platform-browser-dynamic": "^19.2.25",
+    "@angular/router": "^19.2.25",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
+  "overrides": {
+    "@angular/cli": {
+      "pacote": "20.0.2"
+    },
+    "http-proxy-middleware@3": "^3.0.11",
+    "semver@7": "^7.8.6",
+    "terser": "^5.51.3",
+    "esbuild@0.28": "^0.28.1",
+    "@babel/core": "^7.29.6",
+    "piscina": "^4.9.3",
+    "postcss": "^8.5.23",
+    "webpack-dev-middleware": "^7.4.6",
+    "webpack-dev-server": "^5.2.6",
+    "websocket-driver": "0.8.3",
+    "@angular/build": {
+      "vite": "^6.4.6"
+    }
+  },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^19.1.5",
-    "@angular/cli": "^19.1.5",
-    "@angular/compiler-cli": "^19.1.0",
+    "@angular-devkit/build-angular": "^19.2.27",
+    "@angular/cli": "^19.2.27",
+    "@angular/compiler-cli": "^19.2.25",
     "@types/jasmine": "~5.1.0",
     "jasmine-core": "~5.5.0",
     "karma": "~6.4.0",
